@@ -11,9 +11,9 @@ spec:
     searchable: true
   - path: .spec.email
     searchable: true
-  - path: .spec.firstName
+  - path: .spec.givenName
     searchable: true
-  - path: .spec.lastName
+  - path: .spec.familyName
     searchable: true
   targetResource:
     group: iam.miloapis.com
