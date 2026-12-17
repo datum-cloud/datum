@@ -3,6 +3,11 @@ kind: Component
 
 resources:
   - grant-policies/organization-project-quota-policy.yaml
+  # Organizations per user: the registration comes before the policies that
+  # reference its resource type.
+  - registrations/organization-registration.yaml
+  - grant-policies/user-organization-grant-policy.yaml
+  - claim-policies/organization-claim-policy.yaml
 
 patches:
   - path: remove-personal-grant-policy.yaml

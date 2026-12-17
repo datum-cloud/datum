@@ -1,0 +1,34 @@
+apiVersion: quota.miloapis.com/v1alpha1
+kind: GrantCreationPolicy
+metadata:
+  name: user-organization-quota-policy
+  labels:
+    app.kubernetes.io/name: datum
+    app.kubernetes.io/component: quota-system
+spec:
+  # Every user, including users that exist when this policy is applied, gets an
+  # allowance of organizations they can create.
+  trigger:
+    resource:
+      apiVersion: iam.miloapis.com/v1alpha1
+      kind: User
+  target:
+    resourceGrantTemplate:
+      metadata:
+        # All user grants share milo-system, so the name includes the user.
+        name: "organization-quota-{{ trigger.metadata.name }}"
+        namespace: milo-system
+        labels:
+          quota.miloapis.com/auto-created: "true"
+          quota.miloapis.com/policy: "user-organization-quota-policy"
+        annotations:
+          kubernetes.io/description: "Organization quota allocation for user"
+      spec:
+        consumerRef:
+          apiGroup: iam.miloapis.com
+          kind: User
+          name: "{{ trigger.metadata.name }}"
+        allowances:
+          - resourceType: resourcemanager.miloapis.com/organizations
+            buckets:
+              - amount: 10
