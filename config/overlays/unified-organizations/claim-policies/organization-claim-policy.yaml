@@ -1,0 +1,46 @@
+apiVersion: quota.miloapis.com/v1alpha1
+kind: ClaimCreationPolicy
+metadata:
+  name: organization-quota-enforcement-policy
+  labels:
+    app.kubernetes.io/name: datum
+    app.kubernetes.io/component: quota-system
+spec:
+  trigger:
+    resource:
+      apiVersion: resourcemanager.miloapis.com/v1alpha1
+      kind: Organization
+    # Milo's Organization mutating webhook sets the creator annotation to the
+    # requester's UID, overwriting any value the request supplied. It leaves the
+    # annotation off for provisioners (system:masters, or the provision verb on
+    # organizations), so organizations they create are not charged.
+    #
+    # This is only safe with UnifiedOrganizations=true on Milo: with the gate
+    # off, the webhook does not overwrite the annotation, and a user could
+    # charge another user. That is why this policy lives in this overlay.
+    constraints:
+      - expression: >-
+          has(trigger.metadata.annotations) &&
+          'resourcemanager.miloapis.com/creator-user-uid' in trigger.metadata.annotations
+  target:
+    resourceClaimTemplate:
+      metadata:
+        # The organization's own namespace may not exist yet at admission time.
+        generateName: "organization-"
+        namespace: milo-system
+        labels:
+          app.kubernetes.io/name: datum
+          app.kubernetes.io/component: quota-system
+          quota.miloapis.com/auto-created: "true"
+          quota.miloapis.com/policy: "organization-quota-enforcement-policy"
+        annotations:
+          kubernetes.io/description: "Automatic quota claim for organization creation"
+      spec:
+        consumerRef:
+          apiGroup: iam.miloapis.com
+          kind: User
+          name: "{{ trigger.metadata.annotations['resourcemanager.miloapis.com/creator-user-uid'] }}"
+        # Each organization claims 1 unit of the creator's organization quota
+        requests:
+          - resourceType: resourcemanager.miloapis.com/organizations
+            amount: 1

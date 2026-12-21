@@ -1,0 +1,35 @@
+apiVersion: quota.miloapis.com/v1alpha1
+kind: ResourceRegistration
+metadata:
+  name: organizations-per-user
+  labels:
+    app.kubernetes.io/name: datum
+    app.kubernetes.io/component: quota-system
+    services.miloapis.com/owner: resourcemanager.miloapis.com
+  annotations:
+    kubernetes.io/display-name: "Organizations"
+    kubernetes.io/description: "Maximum number of organizations a user can create"
+spec:
+  # The user who creates an organization is charged for it, for as long as the
+  # organization exists. Ownership changes do not move the charge.
+  consumerType:
+    apiGroup: iam.miloapis.com
+    kind: User
+
+  # Count-based quota for organizations
+  type: Entity
+
+  # The resource type being managed
+  resourceType: resourcemanager.miloapis.com/organizations
+
+  description: "Maximum number of organizations a user can create"
+
+  # Simple counting units
+  baseUnit: organization
+  displayUnit: organizations
+  unitConversionFactor: 1
+
+  # Organizations claim quota against this registration
+  claimingResources:
+    - apiGroup: resourcemanager.miloapis.com
+      kind: Organization
