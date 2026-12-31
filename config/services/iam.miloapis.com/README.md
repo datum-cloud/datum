@@ -20,6 +20,7 @@ A key admission policy included in this configuration is **approved user enforce
 
 ```
 ├── validation/      # Admission policies for all Milo APIs
+├── quota/           # Default quota grants for IAM resources
 └── kustomization.yaml
 ```
 
